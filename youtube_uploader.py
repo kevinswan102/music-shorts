@@ -249,7 +249,7 @@ class YouTubeUploader:
         instagram = os.getenv('INSTAGRAM_HANDLE', '')
         hyperfollow = os.getenv('HYPERFOLLOW_URL', '')
         spotify = os.getenv('SPOTIFY_URL', '')
-        partner_link = os.getenv('PARTNER_LINK_1', '')
+        partner_links = [v for v in (os.getenv(f'PARTNER_LINK_{i}', '').strip() for i in (1, 2, 3)) if v]
 
         blocks = []
 
@@ -267,8 +267,8 @@ class YouTubeUploader:
 
         if instagram:
             blocks.append(f"DM for collabs / custom beats: {instagram}")
-        if partner_link:
-            blocks.append(partner_link)
+        if partner_links:
+            blocks.append("\n".join(partner_links))
 
         if not blocks:
             return
@@ -342,7 +342,7 @@ class YouTubeUploader:
         hyperfollow = os.getenv('HYPERFOLLOW_URL', '')
         spotify = os.getenv('SPOTIFY_URL', '')
         apple_music = os.getenv('APPLE_MUSIC_URL', '')
-        partner_link = os.getenv('PARTNER_LINK_1', '')
+        partner_links = [v for v in (os.getenv(f'PARTNER_LINK_{i}', '').strip() for i in (1, 2, 3)) if v]
 
         title = video_data.get('title') or self._generate_title(
             track_name, artist, genre, upload_num=video_data.get('short_num'))
@@ -372,8 +372,8 @@ class YouTubeUploader:
         if instagram:
             desc_parts.append(f"DM for collabs / custom beats: {instagram}")
 
-        if partner_link:
-            desc_parts.append(partner_link)
+        if partner_links:
+            desc_parts.append("\n".join(partner_links))
 
         # Referral for viewers who make music. Labeled as an affiliate link
         # (FTC); the offer is DistroKid's and can change. Set
