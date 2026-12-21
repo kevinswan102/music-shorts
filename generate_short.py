@@ -879,6 +879,30 @@ def render_and_upload_promo_short(audio_path: str, analysis: dict,
     return success
 
 
+def render_and_upload_shop_ad(audio_path, analysis, genre, publish_at=None):
+    """Product ad Short (see shop_ad.py). Only runs when SHOP_AD_SHORTS=true."""
+    import shop_ad
+    slug = shop_ad.pick_product()
+    out = f"/tmp/shop_ad_{slug}.mp4"
+    try:
+        shop_ad.build_ad(audio_path, slug, out, start=analysis.get("best_start", 0.0))
+    except Exception as e:
+        logger.error(f"Shop ad render failed: {e}")
+        return False
+    from youtube_uploader import YouTubeUploader
+    payload = shop_ad.ad_payload(slug, out, genre)
+    if publish_at:
+        payload["publish_at"] = publish_at
+    result = YouTubeUploader().upload_video(payload)
+    ok = bool(result.get("success"))
+    logger.info(f"Shop ad ({slug}): {'uploaded ' + str(result.get('video_url')) if ok else result.get('error') or 'mock/skipped'}")
+    try:
+        os.unlink(out)
+    except OSError:
+        pass
+    return ok
+
+
 def main():
     logger.info("=" * 60)
     logger.info(f"MUSIC SHORTS GENERATOR (NUM_SHORTS={NUM_SHORTS})")
@@ -958,6 +982,12 @@ def main():
             publish_at=promo_publish,
         )
         if promo_ok:
+            successes += 1
+
+    # Step 6c: product ad Short (off unless SHOP_AD_SHORTS=true)
+    if os.getenv("SHOP_AD_SHORTS", "false").lower() in {"1", "true", "yes", "on"}:
+        if render_and_upload_shop_ad(audio_path, analysis, genre,
+                                     publish_schedule[-1] if publish_schedule else None):
             successes += 1
 
     # Step 7: Update archive — only if at least one short uploaded successfully.

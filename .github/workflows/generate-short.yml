@@ -56,6 +56,9 @@ jobs:
           SPOTIFY_URL: ${{ secrets.SPOTIFY_URL }}
           APPLE_MUSIC_URL: ${{ secrets.APPLE_MUSIC_URL }}
           PARTNER_LINK_1: ${{ secrets.PARTNER_LINK_1 }}
+          PARTNER_LINK_2: ${{ secrets.PARTNER_LINK_2 }}
+          PARTNER_LINK_3: ${{ secrets.PARTNER_LINK_3 }}
+          SHOP_AD_SHORTS: ${{ vars.SHOP_AD_SHORTS || 'false' }}
           NUM_SHORTS: '4'
           SCHEDULE_UPLOADS: 'true'
         run: python generate_short.py
