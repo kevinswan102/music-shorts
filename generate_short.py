@@ -895,6 +895,8 @@ def render_and_upload_shop_ad(audio_path, analysis, genre, publish_at=None):
         payload["publish_at"] = publish_at
     result = YouTubeUploader().upload_video(payload)
     ok = bool(result.get("success"))
+    if ok:
+        shop_ad.record_use(slug)
     logger.info(f"Shop ad ({slug}): {'uploaded ' + str(result.get('video_url')) if ok else result.get('error') or 'mock/skipped'}")
     try:
         os.unlink(out)

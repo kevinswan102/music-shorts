@@ -43,7 +43,37 @@ PRODUCTS = {
         "title": "2027 digital planner for iPad and Kindle Scribe #shorts #planner",
         "tags": "#digitalplanner #goodnotes #kindlescribe #ipadplanner #2027planner #shorts",
     },
+    "ebmat": {
+        "hook": "mahjong night just got prettier",
+        "lines": ["floral mahjong mat", "31.5 in, smooth surface", "non-slip rubber base", "scalloped edge, storage bag", "great gift for mahjong lovers"],
+        "url": "https://www.ebay.com/itm/860237609823",
+        "title": "this mahjong mat is so pretty #shorts #mahjong #gift",
+        "tags": "#mahjong #mahjongmat #giftideas #floral #gamenight #shorts",
+    },
+    "ebdesk": {
+        "hook": "desk setup upgrade",
+        "lines": ["cherry blossom desk mat", "XL 35 x 16 in", "smooth, non-slip base", "Mount Fuji sunset", "cozy desk, done"],
+        "url": "https://www.ebay.com/itm/860247574415",
+        "title": "cherry blossom desk mat for a cozy setup #shorts #desksetup",
+        "tags": "#desksetup #deskmat #cherryblossom #cozydesk #aesthetic #shorts",
+    },
+    "ebtumbler": {
+        "hook": "teacher gift idea",
+        "lines": ["yellow pencil tumbler", "20oz insulated", "lid and straw included", "No. 2 and proud", "gift for teachers"],
+        "url": "https://www.ebay.com/itm/860238749732",
+        "title": "pencil tumbler teacher gift idea #shorts #teachergift",
+        "tags": "#teachergift #tumbler #pencil #teacherlife #giftideas #shorts",
+    },
+    "ebmug": {
+        "hook": "this mug has a secret",
+        "lines": ["heat-reveal dragon mug", "pour in something hot", "the dragon appears", "11oz ceramic", "fantasy fan gift"],
+        "url": "https://www.ebay.com/itm/860237737108",
+        "title": "color changing dragon mug reveal #shorts #fantasy #giftideas",
+        "tags": "#dragon #colorchangingmug #fantasy #giftideas #coffee #shorts",
+    },
 }
+
+HISTORY = os.path.join(HERE, "ad_history.txt")
 
 _FONTS = ["/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
           "/usr/share/fonts/truetype/montserrat/Montserrat-ExtraBold.ttf",
@@ -58,10 +88,26 @@ def _font(size):
     return ImageFont.load_default()
 
 
-def pick_product(day=None):
-    slugs = sorted(PRODUCTS)
-    day = datetime.now(timezone.utc).timetuple().tm_yday if day is None else day
-    return slugs[day % len(slugs)]
+def _history():
+    try:
+        return [l.strip() for l in open(HISTORY) if l.strip() in PRODUCTS]
+    except OSError:
+        return []
+
+
+def pick_product(history=None):
+    """Least-recently-used product, so the same one never repeats until every other has run.
+    Ties (never shown) go in a random order, mixing Etsy and eBay items."""
+    hist = _history() if history is None else history
+    last = {s: i for i, s in enumerate(hist)}
+    slugs = list(PRODUCTS)
+    random.shuffle(slugs)
+    return min(slugs, key=lambda s: last.get(s, -1))
+
+
+def record_use(slug):
+    with open(HISTORY, "a") as f:
+        f.write(slug + "\n")
 
 
 def _frame(photo_path, caption, hook, out):
